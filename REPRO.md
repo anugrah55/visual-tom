@@ -84,8 +84,9 @@ fixed answer scores 100%. There is no true-belief control and no left/right coun
 accuracy change can be a change in answer bias. (Bp moves the share of "yes" answers on `second_order` from 69%
 to 98%.) The re-run below adds both controls.
 
-**What still holds:** the correct scaffold Bp beats image-only A by a wide margin for 6 of 7 models (Llama 4 Maverick
-is the exception) under every grader, and beats D_mismatch.
+**What still holds:** under every grader, the correct scaffold Bp beats image-only A by 13-27 pp on the 7-model mean
+and beats D_mismatch. Per model, Bp beats A for 6 of 7 models under the paper's grader (Llama 4 Maverick is the
+exception: 87.0 vs 85.0) and for all 7 under the final-answer grader.
 
 ### 2. Re-run on open-weight models (self-hosted vLLM)
 
