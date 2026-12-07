@@ -77,9 +77,11 @@ because Table S9's Ministral-8B D values are 2.0-2.4 pp below the released Minis
 **Finding 1: the grader credits answers that were never given.** The paper calls each model with `max_tokens=200`
 and grades with a substring check (`answer_correct`: is any expected alias, e.g. "left" or the container's colour,
 anywhere in the response). Claude Sonnet 4 answers condition A with step-by-step reasoning; 312 of its 500 A responses
-hit the 200-token limit (`finish_reason: length`) before stating an answer, and so did 240 of Llama 4 Maverick's and
-most of Gemini 2.5 Pro's. The grader still marks most of these correct, because the reasoning mentions "left"
-somewhere. With a grader that reads the model's last stated answer and counts cut-off responses as unanswered,
+hit the 200-token limit (`finish_reason: length`) before stating an answer, and so did 240 of Llama 4 Maverick's.
+The grader still marks most of these correct (214 of Claude's 312, 199 of Llama's 240), because the reasoning
+mentions "left" somewhere. Gemini 2.5 Pro is cut off less often under A (71 of 500, 23 credited) and more often
+under the D conditions, where the grader mostly marks its cut-off responses wrong (187 of 202 under D_mismatch),
+so for Gemini the artifact lowers the D numbers instead. With a grader that reads the model's last stated answer and counts cut-off responses as unanswered,
 Claude's A accuracy is 30.8% (paper: 78.8%) and Llama's 46.2% (paper: 87.0%).
 
 **Finding 2: with committed answers, the corrupted scaffolds recover most of the gain.** The claim's control is that
@@ -136,7 +138,8 @@ colours, one template flip moves accuracy by 10 pp. Likely cause: AWQ 4-bit weig
 
 **Balanced controls** on the same seeds (five belief templates x {false belief, true belief} x {original,
 mirrored}, 50 seeds each, rendered with the paper's generator; strict grader). Mean over the four cells
-(chance = 50%; a fixed-answer policy scores 50%):
+(chance is 50% for the left/right and same/different questions and 25% for `reality_vs_belief`; a fixed-answer
+policy scores 50% on every cell pair):
 
 | Model | A (image) | Bp (image + scaffold) | B_full (+ visibility statements) | C (text only) | C on true-belief cells |
 |---|---|---|---|---|---|
@@ -157,6 +160,6 @@ do well, as the paper reports; with the perceptual scaffold alone or with the fu
   images and their prompts are identical to the released ones.
 - 2026-12-07: re-run on one Lor A100-80GB (vLLM 0.34): Ministral-3-8B, Qwen2.5-VL-72B-AWQ, Qwen2.5-VL-3B on the
   paper's probes and the balanced set, then C and B_full on the balanced set. No failed runs; one VM, about 50 min.
-  The balanced false-belief/original probes give the same answer as the identical paper probes in 597 of 600 calls
+  The balanced false-belief/original probes give the same answer as the identical paper probes in 597, 598 and 596 of 600 calls (Ministral, Qwen-72B, Qwen-3B)
   (batching nondeterminism). Template-clustered bootstrap added to the re-analysis after noticing that answers flip
   per template.
