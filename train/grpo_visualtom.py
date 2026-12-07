@@ -58,7 +58,7 @@ def env_reward(completions, seed, **kwargs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-VL-3B-Instruct")
-    ap.add_argument("--n-prompts", type=int, default=12_000)
+    ap.add_argument("--n-prompts", type=int, default=2_600, help="300 steps x 8 prompts per step = 2,400 used")
     ap.add_argument("--max-steps", type=int, default=300)
     ap.add_argument("--num-generations", type=int, default=8)
     ap.add_argument("--batch", type=int, default=16, help="per-device completions per micro-batch")
@@ -72,6 +72,7 @@ def main():
     ap.add_argument("--push-to", default=None)
     ap.add_argument("--save-steps", type=int, default=50)
     ap.add_argument("--vllm-gpu-mem", type=float, default=0.3)
+    ap.add_argument("--vllm-max-len", type=int, default=4096, help="prompt (~400 tokens incl. image) + answer")
     a = ap.parse_args()
 
     from trl import GRPOConfig, GRPOTrainer
@@ -79,6 +80,7 @@ def main():
     ds = build_dataset(a.n_prompts)
     cfg = GRPOConfig(
         output_dir=a.output_dir, use_vllm=True, vllm_mode="colocate", vllm_gpu_memory_utilization=a.vllm_gpu_mem,
+        vllm_max_model_length=a.vllm_max_len,
         max_completion_length=a.max_completion_length, num_generations=a.num_generations,
         per_device_train_batch_size=a.batch, gradient_accumulation_steps=a.grad_accum, learning_rate=a.lr,
         lr_scheduler_type="constant", max_steps=a.max_steps, bf16=True, gradient_checkpointing=True,
