@@ -5,7 +5,28 @@ NeurIPS 2026 (Evaluations & Datasets), arXiv [2611.10694](https://arxiv.org/abs/
 Code: https://github.com/KurbanIntelligenceLab/perception-not-reasoning at commit `68d6fb9`.
 Data and the authors' saved model responses: [`bmrayan/perception-not-reasoning`](https://huggingface.co/datasets/bmrayan/perception-not-reasoning).
 
-## Verdict: pending
+## Verdict: falsified (the reported numbers reproduce; the claim's controls and its interpretation do not hold)
+
+1. **The numbers reproduce.** Table 6 recomputes exactly from the authors' saved responses, and the self-hosted
+   re-run of Ministral-3-8B (one of the paper's 7 models) matches Table S9 within about one standard error in all
+   five conditions (A 51.2 vs 53.6, Bp 88.0 vs 88.4, D_mismatch 74.0 vs 71.0, D_noise 81.6 vs 79.6,
+   D_shuffled 85.4 vs 86.6).
+2. **The control fails the claim card's falsification criterion.** The paper says the length-matched corrupted
+   scaffolds recover less than half of the Bp gain. That rests on a grader that scores responses cut off at
+   `max_tokens=200` (no answer given) as mostly correct. On the models that are not cut off, and in our re-run,
+   the shuffled and noisy scaffolds recover 83-94% of the Bp gain (Bp - D_shuffled: +1.1 pp, template-clustered
+   95% CI [-0.9, +3.1]).
+3. **The interpretation fails on true-belief controls.** Every one of the paper's Stage 3 probes is a false-belief
+   story with a fixed answer. On the same scenes with the standard true-belief control (the protagonist watches
+   the move) and left/right mirroring, all three re-run models fail even when perception is removed entirely: given
+   the story as text only (condition C, the paper's "reasoning ceiling"), they score 99-100% on the paper's
+   false-belief stories and 0-15% on true-belief stories (Qwen2.5-VL-72B: 100% vs 1%). They answer the stock
+   false-belief answer whatever the story says. The ceiling the paper attributes to intact reasoning is a
+   false-belief script, so the paper's design cannot separate perception from reasoning.
+
+What kind of problem it is: an evaluation bug in the official code (truncation at 200 tokens plus a substring
+grader) and a design flaw in the benchmark (no true-belief control, no counterbalancing; each template has one
+answer, so the 500 probes behave like 10 items).
 
 ## Claim under test (Table 6, abstract 2D Stage 3, 7 models x 500 probes)
 
@@ -38,6 +59,8 @@ Qwen2.5-VL-72B-Instruct, Llama 4 Maverick, GPT-4.1-mini, Ministral 3 8B). This r
 |---|---|---|---|
 | 1 | 7 models via OpenRouter | 2 open-weight models self-hosted on vLLM (+ Qwen2.5-VL-3B) | No API budget; open weights make the run re-runnable by judges. |
 | 2 | Substring grader | Paper's grader reported, plus a strict grader (first committed answer, hedges wrong) and a final-answer grader (last stated answer, cut-off responses unanswered) | Finding 1. |
+| 4 | Qwen2.5-VL-72B-Instruct (bf16 via OpenRouter, provider Novita) | Qwen2.5-VL-72B-Instruct-AWQ (4-bit) on vLLM | Fits one 80 GB GPU. |
+| 5 | Ministral 8B via Mistral API (`ministral-8b-2512`) | `mistralai/Ministral-3-8B-Instruct-2512` on vLLM (mistral tokenizer/format) | Open weights. |
 | 3 | 500 false-belief probes, fixed answers | Adds true-belief and mirrored versions of the same seeds, rendered with the paper's generator (`vtom/probes.py`) | Finding 3. Mirroring flips each panel in place; the paper's door arrow spills 2-3 px into the next panel, and that sliver moves with the flip (cosmetic). |
 
 ## Results
@@ -90,7 +113,40 @@ exception: 87.0 vs 85.0) and for all 7 under the final-answer grader.
 
 ### 2. Re-run on open-weight models (self-hosted vLLM)
 
-Pending.
+Script: [`repro/vm_repro.sh`](repro/vm_repro.sh) (one A100-80GB on Lor; vLLM 0.34; the paper's prompts, request
+settings and grader via [`scripts/run_eval.py`](scripts/run_eval.py)); summary:
+[`results/rerun/rerun_summary.md`](results/rerun/rerun_summary.md); every call is logged in
+`runs/<model>/*.jsonl` of the dataset `anugrah55/visual-tom-repro`.
+
+**The paper's 500 probes** (paper's grader; the strict grader agrees to within 3 pp; ± one binomial SE):
+
+| Model | A | Bp | D_mismatch | D_noise | D_shuffled |
+|---|---|---|---|---|---|
+| Ministral-3-8B, ours | 51.2 ± 2.2 | 88.0 ± 1.5 | 74.0 ± 2.0 | 81.6 ± 1.7 | 85.4 ± 1.6 |
+| Ministral-8B, paper (Table S9) | 53.6 | 88.4 | 71.0 | 79.6 | 86.6 |
+| Qwen2.5-VL-72B-AWQ, ours | 82.8 ± 1.7 | 80.4 ± 1.8 | 78.0 ± 1.9 | 78.4 ± 1.8 | 77.2 ± 1.9 |
+| Qwen2.5-VL-72B, paper (Table S9) | 79.2 | 90.0 | 83.0 | 87.6 | 87.2 |
+| Qwen2.5-VL-3B, ours (not in the paper) | 59.0 ± 2.2 | 59.0 ± 2.2 | - | - | - |
+
+Ministral replicates. For Ministral the corrupted scaffolds recover 62% (D_mismatch), 83% (D_noise) and 93%
+(D_shuffled) of the Bp gain. Qwen2.5-VL-72B matches on A and on 9 of 10 templates under Bp; the whole Bp gap comes
+from one template (`sally_anne_search`: paper 100%, ours 4%). Since the 50 variants of a template differ only in
+colours, one template flip moves accuracy by 10 pp. Likely cause: AWQ 4-bit weights here vs the provider's
+(Novita) weights in the paper.
+
+**Balanced controls** on the same seeds (five belief templates x {false belief, true belief} x {original,
+mirrored}, 50 seeds each, rendered with the paper's generator; strict grader). Mean over the four cells
+(chance = 50%; a fixed-answer policy scores 50%):
+
+| Model | A (image) | Bp (image + scaffold) | B_full (+ visibility statements) | C (text only) | C on true-belief cells |
+|---|---|---|---|---|---|
+| Ministral-3-8B | 45.1 | 62.6 | 89.7 | 58.0 | 15.2 / 44.0 |
+| Qwen2.5-VL-72B-AWQ | 51.3 | 51.7 | 93.9 | 50.6 | 2.0 / 0.4 |
+| Qwen2.5-VL-3B | 44.4 | 58.5 | 75.8 | 39.1 | 1.2 / 6.0 |
+
+(true-belief cells: original / mirrored.) Under A, the models answer "left" to 80-96% of left/right questions,
+which is the paper's answer on every false-belief probe. With explicit visibility statements (B_full) the models
+do well, as the paper reports; with the perceptual scaffold alone or with the full story in text they do not.
 
 ## Log
 
@@ -99,3 +155,8 @@ Pending.
   162/168 cells of its tables (6 differ by 0.1, rounding) but does not cover Table 6, so Table 6 was recomputed
   independently. Balanced generator written; its false-belief/original probes are pixel-identical to the released
   images and their prompts are identical to the released ones.
+- 2026-12-07: re-run on one Lor A100-80GB (vLLM 0.34): Ministral-3-8B, Qwen2.5-VL-72B-AWQ, Qwen2.5-VL-3B on the
+  paper's probes and the balanced set, then C and B_full on the balanced set. No failed runs; one VM, about 50 min.
+  The balanced false-belief/original probes give the same answer as the identical paper probes in 597 of 600 calls
+  (batching nondeterminism). Template-clustered bootstrap added to the re-analysis after noticing that answers flip
+  per template.

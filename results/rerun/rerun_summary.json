@@ -8,24 +8,72 @@
   "balanced": {
    "mean": {
     "A": 45.1,
-    "B_percept": 62.6
+    "B_percept": 62.6,
+    "B_full": 89.7,
+    "C": 58.0
    },
    "cells": {
     "FB/mirror": {
      "A": 42.0,
-     "B_percept": 58.4
+     "B_percept": 58.4,
+     "B_full": 79.2,
+     "C": 73.6
     },
     "FB/orig": {
      "A": 80.0,
-     "B_percept": 76.0
+     "B_percept": 76.0,
+     "B_full": 96.4,
+     "C": 99.2
     },
     "TB/mirror": {
      "A": 58.4,
-     "B_percept": 56.8
+     "B_percept": 56.8,
+     "B_full": 84.4,
+     "C": 44.0
     },
     "TB/orig": {
      "A": 0.0,
-     "B_percept": 59.2
+     "B_percept": 59.2,
+     "B_full": 98.8,
+     "C": 15.2
+    }
+   }
+  }
+ },
+ "qwen3b": {
+  "A": 59.0,
+  "B_percept": 59.0,
+  "balanced": {
+   "mean": {
+    "A": 44.4,
+    "B_percept": 58.5,
+    "B_full": 75.8,
+    "C": 39.1
+   },
+   "cells": {
+    "FB/mirror": {
+     "A": 8.4,
+     "B_percept": 43.2,
+     "B_full": 43.6,
+     "C": 62.4
+    },
+    "FB/orig": {
+     "A": 80.0,
+     "B_percept": 80.0,
+     "B_full": 80.0,
+     "C": 86.8
+    },
+    "TB/mirror": {
+     "A": 69.2,
+     "B_percept": 72.4,
+     "B_full": 99.6,
+     "C": 6.0
+    },
+    "TB/orig": {
+     "A": 20.0,
+     "B_percept": 38.4,
+     "B_full": 80.0,
+     "C": 1.2
     }
    }
   }
@@ -39,24 +87,34 @@
   "balanced": {
    "mean": {
     "A": 51.3,
-    "B_percept": 51.7
+    "B_percept": 51.7,
+    "B_full": 93.9,
+    "C": 50.6
    },
    "cells": {
     "FB/mirror": {
      "A": 45.6,
-     "B_percept": 82.0
+     "B_percept": 82.0,
+     "B_full": 100.0,
+     "C": 100.0
     },
     "FB/orig": {
      "A": 94.8,
-     "B_percept": 80.4
+     "B_percept": 80.4,
+     "B_full": 100.0,
+     "C": 100.0
     },
     "TB/mirror": {
      "A": 54.4,
-     "B_percept": 16.0
+     "B_percept": 16.0,
+     "B_full": 76.8,
+     "C": 0.4
     },
     "TB/orig": {
      "A": 10.4,
-     "B_percept": 28.4
+     "B_percept": 28.4,
+     "B_full": 98.8,
+     "C": 2.0
     }
    }
   }
