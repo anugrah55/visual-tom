@@ -6,7 +6,7 @@ accuracy for A, B_percept (Bp), D_mismatch, D_noise and D_shuffled, McNemar test
 
   PERCEPTION_DATA_DIR=<dataset dir> PAPER_CODE=<repo dir> python scripts/reanalyze_saved.py --out results/reanalysis
 """
-import argparse, collections, json, math, os, sys
+import argparse, ast, collections, json, math, os, sys
 from pathlib import Path
 
 DATA = Path(os.environ.get("PERCEPTION_DATA_DIR", "../hf-perception-not-reasoning"))
@@ -49,7 +49,7 @@ def main():
     for p in probes.values():  # stringified lists/dicts in the release
         for k in ("expected_aliases", "actual_aliases"):
             if isinstance(p.get(k), str) and p[k].startswith("["):
-                p[k] = eval(p[k])  # noqa: S307 (trusted literal lists from probes.json)
+                p[k] = ast.literal_eval(p[k])
 
     recs = []
     base = DATA / "results/reference/abstract"
