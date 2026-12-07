@@ -5,7 +5,7 @@ mirrored sally_anne_reality, 50 seeds each, rendered with the paper's generator.
 """
 import argparse, json, sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "env"))
 from vtom.probes import TB_TEMPLATES, BalancedGenerator, finalize  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument("--out", default="data/balanced"); ap.add_argument("--variants", type=int, default=50)

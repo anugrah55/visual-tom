@@ -13,7 +13,7 @@ DATA = Path(os.environ.get("PERCEPTION_DATA_DIR", "../hf-perception-not-reasonin
 CODE = Path(os.environ.get("PAPER_CODE", "../perception-not-reasoning"))
 sys.path.insert(0, str(CODE / "evaluation" / "abstract2d"))
 import evaluate as paper  # noqa: E402  (the paper's module: grader and constants)
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "env"))
 from vtom.grading import final_correct, strict_correct  # noqa: E402
 
 PAPER_MODELS = ["gpt-4o-2024-11-20", "gemini-2.5-pro-preview", "claude-sonnet-4", "qwen-2.5-vl-72b-instruct",

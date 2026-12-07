@@ -22,11 +22,13 @@ from typing import Dict, List, Tuple
 
 from PIL import Image, ImageOps
 
-CODE = Path(os.environ.get("PAPER_CODE", Path(__file__).resolve().parents[2] / "perception-not-reasoning"))
-sys.path.insert(0, str(CODE / "evaluation" / "abstract2d"))
-import evaluate as paper  # noqa: E402
+if os.environ.get("PAPER_CODE"):  # the paper's own checkout (used by the reproduction scripts)
+    sys.path.insert(0, str(Path(os.environ["PAPER_CODE"]) / "evaluation" / "abstract2d"))
+    import evaluate as paper  # noqa: E402
+else:  # the vendored copy (self-contained environment / Docker image)
+    from .third_party import pnr_evaluate as paper  # noqa: E402
 
-from vtom.grading import strict_correct  # noqa: E402,F401  (re-exported)
+from .grading import strict_correct  # noqa: E402,F401  (re-exported)
 
 TB_TEMPLATES = ["sally_anne_belief", "sally_anne_search", "reality_vs_belief", "knowledge_belief", "perspectives_differ"]
 SALLY = {"sally_anne_search", "sally_anne_belief", "sally_anne_reality", "reality_vs_belief"}
