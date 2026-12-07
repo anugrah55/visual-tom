@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual ToM: reproduction of arXiv 2611.10694 + VisualToM-Gym</title>
+<style>
+:root{--bg:#fff;--ink:#191919;--sub:#5f5f5f;--line:#e6e6e6;--card:#f7f7f8;--acc:#257de0;--warn:#b7791f}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#efefef;--sub:#9c9c9c;--line:#30363d;--card:#161b22;--acc:#338ced;--warn:#e3b341}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:32px 20px 64px}h1{font-size:30px;line-height:1.2;margin:0 0 6px}h2{font-size:21px;margin:36px 0 10px}
+.sub{color:var(--sub)}a{color:var(--acc)}.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;border:1.5px solid var(--warn);color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tile b{display:block;font-size:24px}.tile span{color:var(--sub);font-size:13.5px}
+@media (max-width:700px){.tiles{grid-template-columns:1fr 1fr}}
+img{width:100%;border-radius:8px;border:1px solid var(--line)}table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}th{color:var(--sub);font-weight:600}
+ol li{margin:8px 0}code{background:var(--card);padding:1px 5px;border-radius:4px;font-size:13.5px}
+.links a{margin-right:14px;white-space:nowrap}
+</style>
+</head>
+<body><main>
+<span class="pill">VERDICT: INCONCLUSIVE</span>
+<h1>Perception, Not Reasoning, Limits Visual Theory of Mind: a reproduction, and an RL environment</h1>
+<p class="sub">NeurIPS 2026 ML Intern Reproductions · paper <a href="https://arxiv.org/abs/2611.10694">arXiv 2611.10694</a> (Barhdadi et al.) · code and every log linked below</p>
+<p class="links"><a href="https://github.com/anugrah55/visual-tom">GitHub</a><a href="REPRO.md">REPRO.md</a><a href="run_all.sh">run_all.sh</a><a href="https://huggingface.co/datasets/anugrah55/visualtom-gym">VisualToM-Gym</a><a href="https://huggingface.co/anugrah55/visualtom-qwen2.5-vl-3b-grpo">GRPO model</a><a href="https://huggingface.co/datasets/anugrah55/visual-tom-repro">all runs</a><a href="https://huggingface.co/datasets/anugrah55/visual-tom-agent-trace">agent trace</a></p>
+
+<div class="tiles">
+<div class="tile"><b>73.9 → 88.8</b><span>Table 6 recomputed exactly from the authors' 35,000 saved responses</span></div>
+<div class="tile"><b>62%</b><span>of Claude's image-only replies cut off at 200 tokens, mostly graded correct</span></div>
+<div class="tile"><b>100% vs 2%</b><span>Qwen2.5-VL-72B, story as text: false belief vs true-belief control</span></div>
+<div class="tile"><b>49 → 82</b><span>Qwen2.5-VL-3B after GRPO in VisualToM-Gym, image only</span></div>
+</div>
+
+<h2>The claim</h2>
+<p>VLMs fail visual false-belief tasks but pass them as text. Given a correct panel-by-panel description of the image (no belief stated), accuracy over 7 models rises from 73.9% to 88.8%, while a length-matched description of another probe adds 0.8 pp. Text-only narration (94.5%) is the reasoning ceiling, so the bottleneck is perception.</p>
+
+<h2>What we found</h2>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/probes-dark.png"><img src="docs/assets/probes-light.png" alt="False-belief probe (purple leaves while green moves the object) and our true-belief control (purple stays and watches), same scene and question"></picture>
+<ol>
+<li><b>The arithmetic reproduces, and so does Ministral.</b> Table 6 recomputes exactly. The self-hosted re-run of Ministral-3-8B matches Table S9 within about one SE in all five conditions. Qwen2.5-VL-72B (4-bit) matches on A, and its whole Bp shortfall is one template.</li>
+<li><b>The grader credits answers that were never given.</b> Replies are capped at 200 tokens and graded by substring. On the four models that are never cut off, the shuffled and noisy descriptions recover 84-94% of the gain and the mismatched one 53% (+9.2 pp, p = 6e-14), not "+0.8 pp, n.s.". Under a final-answer grader on all 7 models, they recover about 35%. The control result depends on grading.</li>
+<li><b>Every probe has a fixed answer.</b> The object always starts on the left and the protagonist is always absent, so "always answer left" scores 100%. Image-only answers are "left" 79-96% of the time.</li>
+<li><b>The text-only ceiling does not measure belief reasoning</b> for the open models we ran. With the same scenes in the true-belief condition, told as text, they still give the false-belief answer.</li>
+</ol>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.png"><img src="docs/assets/results-light.png" alt="Left: text-only accuracy on false-belief vs true-belief stories (99/15, 100/2, 87/1). Right: GRPO raises image-only accuracy from 49 to 82 (eval), 52 to 78 (held-out templates), 45 to 78 (balanced set)."></picture>
+
+<h2>Paper vs this reproduction</h2>
+<table>
+<tr><th>Ministral-3-8B, 500 probes</th><th>A</th><th>Bp</th><th>D_mismatch</th><th>D_noise</th><th>D_shuffled</th></tr>
+<tr><td>paper (Table S9)</td><td>53.6</td><td>88.4</td><td>71.0</td><td>79.6</td><td>86.6</td></tr>
+<tr><td>ours (± 1 SE)</td><td>51.2 ± 2.2</td><td>88.0 ± 1.5</td><td>74.0 ± 2.0</td><td>81.6 ± 1.7</td><td>85.4 ± 1.6</td></tr>
+<tr><th>Qwen2.5-VL-72B</th><th></th><th></th><th></th><th></th><th></th></tr>
+<tr><td>paper (bf16 API)</td><td>79.2</td><td>90.0</td><td>83.0</td><td>87.6</td><td>87.2</td></tr>
+<tr><td>ours (AWQ 4-bit)</td><td>82.8 ± 1.7</td><td>80.4 ± 1.8</td><td>78.0 ± 1.9</td><td>78.4 ± 1.8</td><td>77.2 ± 1.9</td></tr>
+<tr><th>7 models, re-analysis of saved responses</th><th>A</th><th>Bp</th><th>D_mismatch</th><th>D_noise</th><th>D_shuffled</th></tr>
+<tr><td>paper (Table 6)</td><td>73.9</td><td>88.8</td><td>74.7</td><td>79.5</td><td>80.6</td></tr>
+<tr><td>ours, paper's grader</td><td>73.9</td><td>88.8</td><td>75.0</td><td>79.8</td><td>80.9</td></tr>
+</table>
+<p class="sub">The D rows differ by 0.3 because Table S9's Ministral D values are 2.0-2.4 pp below the released Ministral run. All tables: <code>results/</code>.</p>
+
+<h2>Verdict: inconclusive</h2>
+<p>The numbers and the scaffold gain (Bp over A: +15.0 pp, template-clustered 95% CI [+4.9, +24.9]) reproduce. The corruption control depends on how replies cut off at 200 tokens are graded, and without a true-belief control the design cannot tell perception from a false-belief script, at least for the open models we could run. The paper's five closed models were not re-run (no API budget).</p>
+
+<h2>VisualToM-Gym (build entry: RL environment)</h2>
+<p>An OpenEnv environment built on the paper's renderer. Each episode draws false or true belief and left/right mirroring, so fixed answers score about 50%. Rewards are exact (hedges score 0), seed splits are disjoint, and two templates are held out. Qwen2.5-VL-3B + GRPO (300 steps, LoRA): eval split 49.0 → 81.7, held-out templates 52.5 → 77.8, balanced set 44.6 → 78.5 (the base model given the paper's description: 62.3). Reward-hacking checks are in the <a href="https://huggingface.co/anugrah55/visualtom-qwen2.5-vl-3b-grpo">model card</a>.</p>
+
+<h2>Files in this Space</h2>
+<table>
+<tr><td><code>run_all.sh</code></td><td>runs everything end to end (re-analysis on CPU; re-run, text-only pass, GRPO and evaluation on one 80 GB GPU; summaries)</td></tr>
+<tr><td><code>repro/env/</code>, <code>env/uv.lock</code></td><td>exact software versions (vLLM 0.34.0, TRL 1.19.0, torch 2.14.0, transformers 5.22.2)</td></tr>
+<tr><td><code>logs/</code></td><td>every model call, server log, training log and evaluation, including the failed first GRPO attempt (<code>logs/runs/grpo-3b-s300-attempt1-failed</code>)</td></tr>
+<tr><td><code>results/</code></td><td>all tables: re-analysis under three graders, re-run, GRPO</td></tr>
+<tr><td><code>REPRO.md</code></td><td>claim, scope, deviations, results and the dated log</td></tr>
+</table>
+<p class="sub">License: all rights reserved, with a judging-only exception for the hackathon organizers (<a href="LICENSE">LICENSE</a>). AI disclosure: built with Claude Code.</p>
+</main></body></html>
