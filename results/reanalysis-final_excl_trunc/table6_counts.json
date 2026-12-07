@@ -1,0 +1,198 @@
+{
+ "gpt-4o-2024-11-20|A": [
+  382,
+  500
+ ],
+ "gpt-4o-2024-11-20|B_percept": [
+  451,
+  500
+ ],
+ "gpt-4o-2024-11-20|D_mismatch": [
+  437,
+  500
+ ],
+ "gpt-4o-2024-11-20|D_noise": [
+  443,
+  500
+ ],
+ "gpt-4o-2024-11-20|D_shuffled": [
+  448,
+  500
+ ],
+ "gpt-4o-2024-11-20|B_full": [
+  496,
+  500
+ ],
+ "gpt-4o-2024-11-20|C": [
+  458,
+  500
+ ],
+ "gemini-2.5-pro-preview|A": [
+  107,
+  139
+ ],
+ "gemini-2.5-pro-preview|B_percept": [
+  135,
+  139
+ ],
+ "gemini-2.5-pro-preview|D_mismatch": [
+  100,
+  139
+ ],
+ "gemini-2.5-pro-preview|D_noise": [
+  121,
+  139
+ ],
+ "gemini-2.5-pro-preview|D_shuffled": [
+  125,
+  139
+ ],
+ "gemini-2.5-pro-preview|B_full": [
+  134,
+  139
+ ],
+ "gemini-2.5-pro-preview|C": [
+  138,
+  139
+ ],
+ "claude-sonnet-4|A": [
+  78,
+  84
+ ],
+ "claude-sonnet-4|B_percept": [
+  84,
+  84
+ ],
+ "claude-sonnet-4|D_mismatch": [
+  80,
+  84
+ ],
+ "claude-sonnet-4|D_noise": [
+  83,
+  84
+ ],
+ "claude-sonnet-4|D_shuffled": [
+  84,
+  84
+ ],
+ "claude-sonnet-4|B_full": [
+  84,
+  84
+ ],
+ "claude-sonnet-4|C": [
+  84,
+  84
+ ],
+ "qwen-2.5-vl-72b-instruct|A": [
+  396,
+  500
+ ],
+ "qwen-2.5-vl-72b-instruct|B_percept": [
+  450,
+  500
+ ],
+ "qwen-2.5-vl-72b-instruct|D_mismatch": [
+  415,
+  500
+ ],
+ "qwen-2.5-vl-72b-instruct|D_noise": [
+  438,
+  500
+ ],
+ "qwen-2.5-vl-72b-instruct|D_shuffled": [
+  436,
+  500
+ ],
+ "qwen-2.5-vl-72b-instruct|B_full": [
+  500,
+  500
+ ],
+ "qwen-2.5-vl-72b-instruct|C": [
+  497,
+  500
+ ],
+ "llama-4-maverick|A": [
+  101,
+  113
+ ],
+ "llama-4-maverick|B_percept": [
+  99,
+  113
+ ],
+ "llama-4-maverick|D_mismatch": [
+  105,
+  113
+ ],
+ "llama-4-maverick|D_noise": [
+  98,
+  113
+ ],
+ "llama-4-maverick|D_shuffled": [
+  108,
+  113
+ ],
+ "llama-4-maverick|B_full": [
+  109,
+  113
+ ],
+ "llama-4-maverick|C": [
+  104,
+  113
+ ],
+ "gpt-4.1-mini|A": [
+  351,
+  500
+ ],
+ "gpt-4.1-mini|B_percept": [
+  401,
+  500
+ ],
+ "gpt-4.1-mini|D_mismatch": [
+  363,
+  500
+ ],
+ "gpt-4.1-mini|D_noise": [
+  398,
+  500
+ ],
+ "gpt-4.1-mini|D_shuffled": [
+  395,
+  500
+ ],
+ "gpt-4.1-mini|B_full": [
+  500,
+  500
+ ],
+ "gpt-4.1-mini|C": [
+  474,
+  500
+ ],
+ "ministral-8b-2512|A": [
+  260,
+  489
+ ],
+ "ministral-8b-2512|B_percept": [
+  432,
+  489
+ ],
+ "ministral-8b-2512|D_mismatch": [
+  359,
+  489
+ ],
+ "ministral-8b-2512|D_noise": [
+  396,
+  489
+ ],
+ "ministral-8b-2512|D_shuffled": [
+  425,
+  489
+ ],
+ "ministral-8b-2512|B_full": [
+  476,
+  489
+ ],
+ "ministral-8b-2512|C": [
+  424,
+  489
+ ]
+}

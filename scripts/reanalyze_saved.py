@@ -13,6 +13,8 @@ DATA = Path(os.environ.get("PERCEPTION_DATA_DIR", "../hf-perception-not-reasonin
 CODE = Path(os.environ.get("PAPER_CODE", "../perception-not-reasoning"))
 sys.path.insert(0, str(CODE / "evaluation" / "abstract2d"))
 import evaluate as paper  # noqa: E402  (the paper's module: grader and constants)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from vtom.grading import final_correct, strict_correct  # noqa: E402
 
 PAPER_MODELS = ["gpt-4o-2024-11-20", "gemini-2.5-pro-preview", "claude-sonnet-4", "qwen-2.5-vl-72b-instruct",
                 "llama-4-maverick", "gpt-4.1-mini", "ministral-8b-2512"]
@@ -42,6 +44,10 @@ def main():
     ap.add_argument("--out", default="results/reanalysis")
     ap.add_argument("--mini-source", default="original", choices=["original", "smalltier"],
                     help="gpt-4.1-mini was run twice (original and smalltier); which run to use")
+    ap.add_argument("--grader", default="paper", choices=["paper", "final", "final_excl_trunc", "strict"],
+                    help="paper: the paper's substring grader; final: last answer word, cut-off responses count as "
+                         "wrong; final_excl_trunc: same but cut-off responses (finish_reason=length) are left out; "
+                         "strict: first answer word, hedges wrong")
     ap.add_argument("--models", nargs="*", default=PAPER_MODELS, help="models in the mean (default: the paper's 7)")
     args = ap.parse_args()
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
@@ -83,9 +89,19 @@ def main():
         if resp.startswith("ERROR"):
             errors[(m, c)] += 1
         ok = paper.answer_correct(probes[pid], resp)
-        r["_ok"] = ok
         if ok != (str(r["correct"]) == "True"):
             regrade_diff[(m, c)] += 1
+        r["_trunc"] = "'finish_reason': 'length'" in str(r.get("raw_api", ""))
+        if args.grader == "strict":
+            ok = strict_correct(probes[pid], resp)
+        elif args.grader.startswith("final"):
+            ok = (not r["_trunc"]) and final_correct(probes[pid], resp)
+        r["_ok"] = ok
+    if args.grader == "final_excl_trunc":
+        # keep a (model, probe) only if none of A, Bp, D_* was cut off, so every condition is scored on the same pairs
+        keep = {(m, pid) for (m, pid, c) in by
+                if all(not by.get((m, pid, cc), {"_trunc": True})["_trunc"] for cc in CONDS[:5])}
+        by = {k: r for k, r in by.items() if (k[0], k[1]) in keep}
 
     acc = {}
     for m in models:
@@ -94,7 +110,9 @@ def main():
             if rs:
                 acc[(m, c)] = (sum(r["_ok"] for r in rs), len(rs))
 
-    lines = ["# Table 6 re-analysis from the authors' saved responses", "", f"gpt-4.1-mini run used: {args.mini_source}", ""]
+    lines = ["# Table 6 re-analysis from the authors' saved responses", "", f"gpt-4.1-mini run used: {args.mini_source}; grader: {args.grader}", ""]
+    trunc = collections.Counter((k[0], k[2]) for k, r in by.items() if r["_trunc"])
+    lines.append("Responses cut off at max_tokens=200 (finish_reason=length): " + json.dumps({f"{a}|{b}": n for (a, b), n in sorted(trunc.items())}))
     lines.append("Duplicate records (model, source) skipped/overridden: " + json.dumps({f"{a}|{b}": n for (a, b), n in dup.items()}))
     lines.append("Responses that are API errors: " + json.dumps({f"{a}|{b}": n for (a, b), n in errors.items() if n}))
     lines.append("Stored label != paper grader re-grade: " + json.dumps({f"{a}|{b}": n for (a, b), n in regrade_diff.items() if n}))

@@ -1,7 +1,8 @@
 # Table 6 re-analysis from the authors' saved responses
 
-gpt-4.1-mini run used: original
+gpt-4.1-mini run used: original; grader: paper
 
+Responses cut off at max_tokens=200 (finish_reason=length): {"claude-sonnet-4|A": 312, "claude-sonnet-4|B_auto": 410, "claude-sonnet-4|B_percept": 8, "claude-sonnet-4|D_mismatch": 222, "claude-sonnet-4|D_noise": 221, "claude-sonnet-4|D_shuffled": 331, "gemini-2.5-pro-preview|A": 71, "gemini-2.5-pro-preview|B_auto": 72, "gemini-2.5-pro-preview|B_full": 60, "gemini-2.5-pro-preview|B_percept": 69, "gemini-2.5-pro-preview|C": 54, "gemini-2.5-pro-preview|D_mismatch": 202, "gemini-2.5-pro-preview|D_noise": 204, "gemini-2.5-pro-preview|D_shuffled": 193, "llama-4-maverick|A": 240, "llama-4-maverick|B_auto": 96, "llama-4-maverick|B_full": 13, "llama-4-maverick|B_percept": 30, "llama-4-maverick|C": 34, "llama-4-maverick|D_mismatch": 47, "llama-4-maverick|D_noise": 179, "llama-4-maverick|D_shuffled": 170, "ministral-8b-2512|B_auto": 1, "ministral-8b-2512|D_mismatch": 1, "ministral-8b-2512|D_noise": 2, "ministral-8b-2512|D_shuffled": 9}
 Duplicate records (model, source) skipped/overridden: {"gpt-4.1-mini|smalltier": 4000}
 Responses that are API errors: {"qwen-2.5-vl-72b-instruct|D_mismatch": 2}
 Stored label != paper grader re-grade: {}
