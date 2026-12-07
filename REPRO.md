@@ -92,23 +92,24 @@ under the D conditions, where the grader mostly marks its cut-off responses wron
 so for Gemini the artifact lowers the D numbers instead. With a grader that reads the model's last stated answer and counts cut-off responses as unanswered,
 Claude's A accuracy is 30.8% (paper: 78.8%) and Llama's 46.2% (paper: 87.0%).
 
-**Finding 2: with committed answers, the corrupted scaffolds recover most of the gain.** The claim's control is that
-length-matched corrupted scaffolds help little (+0.8 / +5.6 / +6.7 pp vs +14.9 for Bp). On the four models that are
-(almost) never cut off, where the paper's grader is unaffected (GPT-4o, Qwen2.5-VL-72B, GPT-4.1-mini, Ministral-8B,
-2,000 pairs):
+**Finding 2: how much the corrupted scaffolds help depends on the grader.** The claim's control is that length-matched
+corrupted scaffolds help little (+0.8 / +5.6 / +6.7 pp vs +14.9 for Bp). On the four models that are (almost) never
+cut off, where the paper's grader is unaffected (GPT-4o, Qwen2.5-VL-72B, GPT-4.1-mini, Ministral-8B, 2,000 pairs):
 
-| Condition | Accuracy | Gain over A | Share of the Bp gain | McNemar vs A |
+| Condition | Accuracy | Gain over A | Share of the Bp gain | Bp minus this condition, template-clustered 95% CI |
 |---|---|---|---|---|
 | A | 69.9 | - | - | - |
-| Bp | 87.2 | +17.3 | 100% | p = 1e-45 |
-| D_mismatch | 79.1 | +9.2 | 53% | p = 6e-14 |
-| D_noise | 84.4 | +14.5 | 84% | p = 7e-33 |
-| D_shuffled | 86.1 | +16.2 | 94% | p = 1e-37 |
+| Bp | 87.2 | +17.3 | 100% | - |
+| D_mismatch | 79.1 | +9.2 | 53% | +8.1 [+3.5, +13.3] |
+| D_noise | 84.4 | +14.5 | 84% | +2.8 [+0.2, +4.9] |
+| D_shuffled | 86.1 | +16.2 | 94% | +1.1 [-0.9, +3.1] |
 
-The same holds for all 7 models on the 2,325 (model, probe) pairs where no condition was cut off (gain over A:
-Bp +13.6, D_mismatch +5.5 (p = 2e-12), D_noise +10.2, D_shuffled +12.8). In the paper, the "+0.8 pp, not
-significant" D_mismatch result and the "small" D_noise/D_shuffled gains come from the truncated A responses of
-Claude, Llama and Gemini being graded as mostly correct.
+On all 7 models with a grader that reads the last stated answer and counts cut-off replies as unanswered, the picture
+is the paper's: A 60.5, Bp 87.0, D_mismatch 69.2, D_noise 70.6, D_shuffled 69.8 (the corruptions recover about 35%
+of the gain), because Claude, Llama and Gemini are also often cut off under the D conditions. Neither grading is
+clean for those three models: a 200-token cap leaves many of their replies without an answer. What is robust: Bp
+beats D_mismatch under every grader; the "+0.8 pp, not significant" for D_mismatch is not (it is +9.2 pp,
+p = 6e-14, on the four uncut models). Tables: `results/reanalysis-{paper,final,4-untruncated-models}/`.
 
 **Finding 3: every Stage 3 template has a single fixed answer.** In all 500 probes the object starts in the left
 container and moves right, and the protagonist is always absent for the move, so `sally_anne_belief` is always
