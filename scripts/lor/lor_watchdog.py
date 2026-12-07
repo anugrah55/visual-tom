@@ -5,6 +5,7 @@ Only VMs created after SINCE count towards the cap (earlier VMs belong to other 
 """
 import datetime as dt, json, os, subprocess, time, uuid
 L = os.path.expanduser("~/.lor/bin/lor"); CAP = float(os.environ.get("CAP", "45"))
+DONE_FILE = os.environ.get("DONE_FILE", "/root/DONE")  # VM is deleted once this file exists on it
 SINCE = dt.datetime.fromisoformat(os.environ.get("SINCE", "2026-12-07T12:00:00+00:00").replace("Z", "+00:00"))
 def lor(*a, t=120):
     r = subprocess.run([L, *a], capture_output=True, text=True, timeout=t); s = r.stdout
@@ -32,7 +33,7 @@ while True:
             done = tot >= CAP
             if not done and v["state"] != "VM_STATE_RUNNING": continue
             if not done:
-                r = subprocess.run([L, "vm", "exec", "--vm-id", v["vm_id"], "--command", "test -f /root/DONE && echo DONE"],
+                r = subprocess.run([L, "vm", "exec", "--vm-id", v["vm_id"], "--command", f"test -f {DONE_FILE} && echo DONE"],
                                    capture_output=True, text=True, timeout=120)
                 done = "DONE" in r.stdout
             if done:
