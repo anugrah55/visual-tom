@@ -11,3 +11,4 @@ work/
 env/.venv/
 runs/
 evals/
+.venv-cpu/

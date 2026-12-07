@@ -1,0 +1,5 @@
+GPU: 1x NVIDIA A100-SXM4-80GB (Lor VM), CUDA 13, Python 3.12
+vLLM venv: requirements-vllm.lock.txt (re-run and evaluation)
+TRL venv: requirements-trl.lock.txt (GRPO)
+Environment: ../../env/uv.lock
+Paper code: KurbanIntelligenceLab/perception-not-reasoning @ 68d6fb9
