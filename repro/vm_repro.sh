@@ -18,7 +18,7 @@ if [ ! -f $W/.setup_done ]; then
   apt-get update -qq && apt-get install -y -qq git unzip curl >/dev/null
   pip install -q --break-system-packages uv 2>/dev/null || pip install -q uv
   uv venv -q --clear -p 3.12 /root/venv
-  uv pip install -q -p /root/venv/bin/python vllm "huggingface_hub>=1.0" requests pillow numpy imageio
+  uv pip install -q -p /root/venv/bin/python vllm==0.34.0 torch==2.14.0 transformers==5.22.2 "huggingface_hub>=1.0" requests pillow numpy imageio  # as run; full list: repro/env/requirements-vllm.lock.txt
   /root/venv/bin/python -c "import vllm,torch,transformers;print('[repro] vllm',vllm.__version__,'torch',torch.__version__,'tf',transformers.__version__)"
   /root/venv/bin/pip freeze > $W/pip-freeze.txt 2>/dev/null || uv pip freeze -p /root/venv/bin/python > $W/pip-freeze.txt
   log "paper code @ $PAPER_COMMIT and data"

@@ -20,7 +20,7 @@ rm -rf $T/code && mkdir -p $T/code && tar -xzf /root/visual-tom.tgz -C $T/code
 if [ ! -f $T/.setup_done ]; then
   log "setup: TRL venv"
   uv venv -q --clear -p 3.12 /root/tvenv
-  uv pip install -q -p /root/tvenv/bin/python "trl[vllm]" peft datasets pillow numpy requests "huggingface_hub>=1.0" accelerate
+  uv pip install -q -p /root/tvenv/bin/python trl==1.19.0 vllm==0.34.0 torch==2.14.0 transformers==5.22.2 peft==0.22.0 datasets pillow numpy requests "huggingface_hub>=1.0" accelerate
   uv pip freeze -p /root/tvenv/bin/python > $T/pip-freeze-train.txt
   /root/tvenv/bin/python -c "import trl,vllm,torch,transformers,peft;print('[train] trl',trl.__version__,'vllm',vllm.__version__,'torch',torch.__version__,'tf',transformers.__version__,'peft',peft.__version__)"
   touch $T/.setup_done
