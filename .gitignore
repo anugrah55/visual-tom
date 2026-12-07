@@ -13,3 +13,4 @@ runs/
 evals/
 .venv-cpu/
 .space-stage/
+trace/
