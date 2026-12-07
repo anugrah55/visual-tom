@@ -5,28 +5,36 @@ NeurIPS 2026 (Evaluations & Datasets), arXiv [2611.10694](https://arxiv.org/abs/
 Code: https://github.com/KurbanIntelligenceLab/perception-not-reasoning at commit `68d6fb9`.
 Data and the authors' saved model responses: [`bmrayan/perception-not-reasoning`](https://huggingface.co/datasets/bmrayan/perception-not-reasoning).
 
-## Verdict: falsified (the reported numbers reproduce; the claim's controls and its interpretation do not hold)
+## Verdict: inconclusive
 
-1. **The numbers reproduce.** Table 6 recomputes exactly from the authors' saved responses, and the self-hosted
-   re-run of Ministral-3-8B (one of the paper's 7 models) matches Table S9 within about one standard error in all
-   five conditions (A 51.2 vs 53.6, Bp 88.0 vs 88.4, D_mismatch 74.0 vs 71.0, D_noise 81.6 vs 79.6,
-   D_shuffled 85.4 vs 86.6).
-2. **The control fails the claim card's falsification criterion.** The paper says the length-matched corrupted
-   scaffolds recover less than half of the Bp gain. That rests on a grader that scores responses cut off at
-   `max_tokens=200` (no answer given) as mostly correct. On the models that are not cut off, and in our re-run,
-   the shuffled and noisy scaffolds recover 83-94% of the Bp gain (Bp - D_shuffled: +1.1 pp, template-clustered
-   95% CI [-0.9, +3.1]).
-3. **The interpretation fails on true-belief controls.** Every one of the paper's Stage 3 probes is a false-belief
-   story with a fixed answer. On the same scenes with the standard true-belief control (the protagonist watches
-   the move) and left/right mirroring, all three re-run models fail even when perception is removed entirely: given
-   the story as text only (condition C, the paper's "reasoning ceiling"), they score 99-100% on the paper's
-   false-belief stories and 0-15% on true-belief stories (Qwen2.5-VL-72B: 100% vs 1%). They answer the stock
-   false-belief answer whatever the story says. The ceiling the paper attributes to intact reasoning is a
-   false-belief script, so the paper's design cannot separate perception from reasoning.
+The reported numbers reproduce, and the scaffold gain is real. Whether the corrupted scaffolds "barely help"
+depends on how cut-off answers are graded, and true-belief controls show that the paper's design does not isolate
+perception from reasoning, at least for the open models we could test.
 
-What kind of problem it is: an evaluation bug in the official code (truncation at 200 tokens plus a substring
-grader) and a design flaw in the benchmark (no true-belief control, no counterbalancing; each template has one
-answer, so the 500 probes behave like 10 items).
+1. **The numbers reproduce.** Table 6 recomputes exactly from the authors' saved responses. The self-hosted re-run of
+   Ministral-3-8B (one of the paper's 7 models) matches Table S9 within about one standard error in all five
+   conditions (A 51.2 vs 53.6, Bp 88.0 vs 88.4, D_mismatch 74.0 vs 71.0, D_noise 81.6 vs 79.6, D_shuffled 85.4 vs 86.6).
+   Qwen2.5-VL-72B (4-bit AWQ here) matches on A but not on Bp, entirely because of one template.
+2. **The scaffold gain (Bp over image-only A) holds under every grader:** +15.0 pp on the paper's 7 models,
+   template-clustered 95% CI [+4.9, +24.9], and Bp beats every corrupted scaffold.
+3. **The corruption control depends on the grader.** The paper caps replies at 200 tokens and grades by substring. That
+   credits most of the cut-off, unanswered image-only replies of Claude Sonnet 4 and Llama 4 Maverick. On the four
+   models that are never cut off, the weak corruptions (noise, shuffled) recover 84-94% of the Bp gain and D_mismatch
+   53%, so "less than half" fails there (and in our Ministral re-run: 83%, 93%, 62%). Under a final-answer grader on
+   all 7 models, the corruptions recover about 35%, consistent with the paper.
+4. **Every Stage 3 probe is a false-belief story with a fixed answer** (the object always starts left, the protagonist
+   is always absent for the move), so answering each template's fixed answer scores 100% and the 500 probes behave
+   like 10 items. Under image-only A the re-run models answer "left" to 80-96% of left/right questions.
+5. **True-belief controls** (same scenes, protagonist watches the move; plus left/right mirroring). Given the story as
+   text only (condition C, the paper's "reasoning ceiling"), Qwen2.5-VL-72B-AWQ scores 100% on the original
+   false-belief stories and 2% on the original true-belief stories, and Qwen2.5-VL-3B (not in the paper) 87% vs 1%.
+   Ministral is weaker but in the same direction (99% vs 15%; mirrored: 74% vs 44%). These models answer the stock
+   false-belief answer whatever the story says. So the paper's text-only ceiling is not shown to measure belief
+   reasoning, and its 'perception, not reasoning' conclusion is not established by this design. The paper's five
+   closed models never saw a true-belief probe, so for them this is untested.
+
+What kind of problem it is: an evaluation issue in the official code (replies capped at 200 tokens and graded by
+substring) and a design gap in the benchmark (no true-belief control, no counterbalancing).
 
 ## Claim under test (Table 6, abstract 2D Stage 3, 7 models x 500 probes)
 
@@ -59,9 +67,9 @@ Qwen2.5-VL-72B-Instruct, Llama 4 Maverick, GPT-4.1-mini, Ministral 3 8B). This r
 |---|---|---|---|
 | 1 | 7 models via OpenRouter | 2 open-weight models self-hosted on vLLM (+ Qwen2.5-VL-3B) | No API budget; open weights make the run re-runnable by judges. |
 | 2 | Substring grader | Paper's grader reported, plus a strict grader (first committed answer, hedges wrong) and a final-answer grader (last stated answer, cut-off responses unanswered) | Finding 1. |
+| 3 | 500 false-belief probes, fixed answers | Adds true-belief and mirrored versions of the same seeds, rendered with the paper's generator (`vtom/probes.py`) | Finding 3. Mirroring flips each panel in place; the paper's door arrow spills 2-3 px into the next panel, and that sliver moves with the flip (cosmetic). |
 | 4 | Qwen2.5-VL-72B-Instruct (bf16 via OpenRouter, provider Novita) | Qwen2.5-VL-72B-Instruct-AWQ (4-bit) on vLLM | Fits one 80 GB GPU. |
 | 5 | Ministral 8B via Mistral API (`ministral-8b-2512`) | `mistralai/Ministral-3-8B-Instruct-2512` on vLLM (mistral tokenizer/format) | Open weights. |
-| 3 | 500 false-belief probes, fixed answers | Adds true-belief and mirrored versions of the same seeds, rendered with the paper's generator (`vtom/probes.py`) | Finding 3. Mirroring flips each panel in place; the paper's door arrow spills 2-3 px into the next panel, and that sliver moves with the flip (cosmetic). |
 
 ## Results
 
