@@ -24,7 +24,7 @@ perception from reasoning, at least for the open models we could test.
    all 7 models, the corruptions recover about 35%, consistent with the paper.
 4. **Every Stage 3 probe is a false-belief story with a fixed answer** (the object always starts left, the protagonist
    is always absent for the move), so answering each template's fixed answer scores 100% and the 500 probes behave
-   like 10 items. Under image-only A the re-run models answer "left" to 80-96% of left/right questions.
+   like 10 items. Under image-only A the re-run models answer "left" to 79-96% of left/right questions.
 5. **True-belief controls** (same scenes, protagonist watches the move; plus left/right mirroring). Given the story as
    text only (condition C, the paper's "reasoning ceiling"), Qwen2.5-VL-72B-AWQ scores 100% on the original
    false-belief stories and 2% on the original true-belief stories, and Qwen2.5-VL-3B (not in the paper) 87% vs 1%.
@@ -156,7 +156,7 @@ policy scores 50% on every cell pair):
 | Qwen2.5-VL-72B-AWQ | 51.3 | 51.7 | 93.9 | 50.6 | 2.0 / 0.4 |
 | Qwen2.5-VL-3B | 44.4 | 58.5 | 75.8 | 39.1 | 1.2 / 6.0 |
 
-(true-belief cells: original / mirrored.) Under A, the models answer "left" to 80-96% of left/right questions,
+(true-belief cells: original / mirrored.) Under A, the models answer "left" to 79-96% of left/right questions,
 which is the paper's answer on every false-belief probe. With explicit visibility statements (B_full) the models
 do well, as the paper reports; with the perceptual scaffold alone or with the full story in text they do not.
 
