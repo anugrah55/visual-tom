@@ -66,6 +66,7 @@ def main():
     for m in sorted(p.name for p in Path(a.runs).iterdir() if p.is_dir()):
         orig = load_runs(Path(a.runs) / m / "original.jsonl")
         bal = load_runs(Path(a.runs) / m / "balanced.jsonl")
+        bal.update(load_runs(Path(a.runs) / m / "balanced_text.jsonl"))  # C and B_full, if run
         if not orig and not bal:
             continue
         L += [f"## {NAMES.get(m, m)}", ""]
@@ -98,33 +99,35 @@ def main():
                          ", ".join(f"{c} {100*s:.0f}%" for c, s in shares.items()))
         # --- balanced controls
         if bal:
+            BC = [c for c in ("A", "B_percept", "B_full", "C") if any(cc == c for (_, cc) in bal)]
             L += ["", "Balanced controls (same seeds; strict grader). FB = false belief (the paper's design), "
-                  "TB = true belief (protagonist watches the move); orig / mirror = left/right flipped.", "",
-                  "| Template | cell | n | A | Bp | Bp - A |", "|---|---|---|---|---|---|"]
-            cells = collections.defaultdict(lambda: {"A": [], "B_percept": []})
+                  "TB = true belief (protagonist watches the move); orig / mirror = left/right flipped. "
+                  "C = text narration only (no image); B_full = scaffold plus explicit visibility statements.", "",
+                  "| Template | cell | n | " + " | ".join(BC) + " |", "|---" * (len(BC) + 3) + "|"]
+            cells = collections.defaultdict(lambda: collections.defaultdict(list))
             for (pid, c), r in bal.items():
                 p = bp[pid]
-                cells[(p["template"], ("TB" if p["belief"] == "true" else "FB") + "/" + ("mirror" if p["mirrored"] else "orig"))][c].append(
-                    strict_correct(p, r["response"]))
-            agg = collections.defaultdict(lambda: {"A": [], "B_percept": []})
-            for (t, cell), d in sorted(cells.items()):
-                if not d["A"] or not d["B_percept"]:
-                    continue
-                a_, b_ = sum(d["A"]) / len(d["A"]), sum(d["B_percept"]) / len(d["B_percept"])
-                L.append(f"| {t} | {cell} | {len(d['A'])} | {100*a_:.0f} | {100*b_:.0f} | {100*(b_-a_):+.0f} |")
-                if t != "sally_anne_reality":
-                    agg[cell]["A"] += d["A"]; agg[cell]["B_percept"] += d["B_percept"]
-            L += ["", "Pooled over the five belief templates:", "", "| cell | n | A | Bp | Bp - A |", "|---|---|---|---|---|"]
+                cell = ("TB" if p["belief"] == "true" else "FB") + "/" + ("mirror" if p["mirrored"] else "orig")
+                cells[(p["template"], cell)][c].append(strict_correct(p, r["response"]))
+            agg = collections.defaultdict(lambda: collections.defaultdict(list))
+            pct = lambda v: f"{100*sum(v)/len(v):.0f}" if v else "-"  # noqa: E731
+            for (t_, cell), d in sorted(cells.items()):
+                L.append(f"| {t_} | {cell} | {len(d['A'])} | " + " | ".join(pct(d[c]) for c in BC) + " |")
+                if t_ != "sally_anne_reality":
+                    for c in BC:
+                        agg[cell][c] += d[c]
+            L += ["", "Pooled over the five belief templates (± one binomial SE; templates are not independent, see REPRO.md):", "",
+                  "| cell | n | " + " | ".join(BC) + " |", "|---" * (len(BC) + 2) + "|"]
             bal_acc = {}
             for cell, d in sorted(agg.items()):
-                a_, b_ = sum(d["A"]) / len(d["A"]), sum(d["B_percept"]) / len(d["B_percept"])
-                bal_acc[cell] = (a_, b_)
-                L.append(f"| {cell} | {len(d['A'])} | {100*a_:.1f} ± {se(a_, len(d['A'])):.1f} | {100*b_:.1f} | {100*(b_-a_):+.1f} |")
+                bal_acc[cell] = {c: sum(d[c]) / len(d[c]) for c in BC if d[c]}
+                L.append(f"| {cell} | {len(d['A'])} | " + " | ".join(
+                    f"{100*bal_acc[cell][c]:.1f} ± {se(bal_acc[cell][c], len(d[c])):.1f}" if c in bal_acc[cell] else "-" for c in BC) + " |")
             if bal_acc:
-                ma = sum(v[0] for v in bal_acc.values()) / len(bal_acc); mb = sum(v[1] for v in bal_acc.values()) / len(bal_acc)
-                L.append(f"| **balanced (mean of cells)** | | {100*ma:.1f} | {100*mb:.1f} | {100*(mb-ma):+.1f} |")
-                summary[m]["balanced"] = {"A": round(100 * ma, 1), "B_percept": round(100 * mb, 1),
-                                          "cells": {k: [round(100 * x, 1) for x in v] for k, v in bal_acc.items()}}
+                means = {c: sum(v[c] for v in bal_acc.values() if c in v) / sum(1 for v in bal_acc.values() if c in v) for c in BC}
+                L.append("| **balanced (mean of cells)** | | " + " | ".join(f"{100*means[c]:.1f}" for c in BC) + " |")
+                summary[m]["balanced"] = {"mean": {c: round(100 * v, 1) for c, v in means.items()},
+                                          "cells": {k: {c: round(100 * x, 1) for c, x in v.items()} for k, v in bal_acc.items()}}
             # answer bias under A on left/right templates
             ans = collections.Counter()
             for (pid, c), r in bal.items():

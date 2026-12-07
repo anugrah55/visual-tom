@@ -6,25 +6,27 @@
   "D_noise": 81.6,
   "D_shuffled": 85.4,
   "balanced": {
-   "A": 45.1,
-   "B_percept": 62.6,
+   "mean": {
+    "A": 45.1,
+    "B_percept": 62.6
+   },
    "cells": {
-    "FB/mirror": [
-     42.0,
-     58.4
-    ],
-    "FB/orig": [
-     80.0,
-     76.0
-    ],
-    "TB/mirror": [
-     58.4,
-     56.8
-    ],
-    "TB/orig": [
-     0.0,
-     59.2
-    ]
+    "FB/mirror": {
+     "A": 42.0,
+     "B_percept": 58.4
+    },
+    "FB/orig": {
+     "A": 80.0,
+     "B_percept": 76.0
+    },
+    "TB/mirror": {
+     "A": 58.4,
+     "B_percept": 56.8
+    },
+    "TB/orig": {
+     "A": 0.0,
+     "B_percept": 59.2
+    }
    }
   }
  },
@@ -35,25 +37,27 @@
   "D_noise": 78.4,
   "D_shuffled": 77.2,
   "balanced": {
-   "A": 51.3,
-   "B_percept": 51.7,
+   "mean": {
+    "A": 51.3,
+    "B_percept": 51.7
+   },
    "cells": {
-    "FB/mirror": [
-     45.6,
-     82.0
-    ],
-    "FB/orig": [
-     94.8,
-     80.4
-    ],
-    "TB/mirror": [
-     54.4,
-     16.0
-    ],
-    "TB/orig": [
-     10.4,
-     28.4
-    ]
+    "FB/mirror": {
+     "A": 45.6,
+     "B_percept": 82.0
+    },
+    "FB/orig": {
+     "A": 94.8,
+     "B_percept": 80.4
+    },
+    "TB/mirror": {
+     "A": 54.4,
+     "B_percept": 16.0
+    },
+    "TB/orig": {
+     "A": 10.4,
+     "B_percept": 28.4
+    }
    }
   }
  }
