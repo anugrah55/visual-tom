@@ -44,7 +44,7 @@ true belief/original 29.4 -> 80.7, true belief/mirrored 72.4 -> 98.4.
 
 ## Reward-hacking checks
 
-- **Fixed answers:** the environment balances answers by construction (a fixed-answer policy scores 0.42-0.50 in tests).
+- **Fixed answers:** the environment balances answers by construction (fixed-answer policies score roughly 40-60% depending on the answer chosen; a unit test checks they stay between 25% and 75%).
   The trained model's left/right answers on the eval split are 266 left / 114 right (base: 284 / 96) for a set whose
   correct answers are 205 left / 175 right.
 - **Hedging:** 0 of 600 eval answers are hedged or unparsed (base: 0). Answers stay short (8.9 vs 8.2 characters).
