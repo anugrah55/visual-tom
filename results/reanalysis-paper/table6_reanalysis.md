@@ -70,3 +70,15 @@ Share of yes/no responses that start with 'yes', per condition (mean over models
 | second_order | yes | 64.9 | 97.7 | 55.4 | 90.9 |
 | two_rooms | right | 56.0 | 65.7 | 56.6 | 78.6 |
 | unexpected_contents | round objects | 55.4 | 100.0 | 85.7 | 100.0 |
+
+## Gains with template-clustered 95% CIs (bootstrap over the 10 Stage 3 templates)
+
+| Contrast | gain (pp) | 95% CI | per-template gains |
+|---|---|---|---|
+| B_percept - A | +15.0 | [+4.9, +24.9] | {"knowledge_belief": 18.6, "knowledge_who_knows": 17.4, "perspectives_differ": 2.9, "reality_vs_belief": 6.6, "sally_anne_belief": 10.3, "sally_anne_reality": 24.0, "sally_anne_search": -17.1, "second_order": 32.9, "two_rooms": 9.7, "unexpected_contents": 44.6} |
+| D_mismatch - A | +1.2 | [-7.3, +10.4] | {"knowledge_belief": 6.3, "knowledge_who_knows": 14.3, "perspectives_differ": -8.6, "reality_vs_belief": -5.7, "sally_anne_belief": -8.3, "sally_anne_reality": 13.7, "sally_anne_search": -21.4, "second_order": -9.4, "two_rooms": 0.6, "unexpected_contents": 30.3} |
+| D_noise - A | +5.9 | [-2.4, +15.5] | {"knowledge_belief": 14.6, "knowledge_who_knows": 12.6, "perspectives_differ": -10.3, "reality_vs_belief": -1.7, "sally_anne_belief": 1.4, "sally_anne_reality": 14.9, "sally_anne_search": -14.3, "second_order": 3.7, "two_rooms": -0.0, "unexpected_contents": 38.6} |
+| D_shuffled - A | +7.0 | [-2.8, +17.7] | {"knowledge_belief": 17.7, "knowledge_who_knows": 13.4, "perspectives_differ": -14.3, "reality_vs_belief": -6.9, "sally_anne_belief": 1.7, "sally_anne_reality": 18.3, "sally_anne_search": -15.7, "second_order": 8.9, "two_rooms": 4.9, "unexpected_contents": 42.0} |
+| B_percept - D_mismatch | +13.8 | [+8.5, +20.9] | {"knowledge_belief": 12.3, "knowledge_who_knows": 3.1, "perspectives_differ": 11.4, "reality_vs_belief": 12.3, "sally_anne_belief": 18.6, "sally_anne_reality": 10.3, "sally_anne_search": 4.3, "second_order": 42.3, "two_rooms": 9.1, "unexpected_contents": 14.3} |
+| B_percept - D_noise | +9.0 | [+4.7, +14.3] | {"knowledge_belief": 4.0, "knowledge_who_knows": 4.9, "perspectives_differ": 13.1, "reality_vs_belief": 8.3, "sally_anne_belief": 8.9, "sally_anne_reality": 9.1, "sally_anne_search": -2.9, "second_order": 29.1, "two_rooms": 9.7, "unexpected_contents": 6.0} |
+| B_percept - D_shuffled | +8.0 | [+3.7, +12.8] | {"knowledge_belief": 0.9, "knowledge_who_knows": 4.0, "perspectives_differ": 17.1, "reality_vs_belief": 13.4, "sally_anne_belief": 8.6, "sally_anne_reality": 5.7, "sally_anne_search": -1.4, "second_order": 24.0, "two_rooms": 4.9, "unexpected_contents": 2.6} |

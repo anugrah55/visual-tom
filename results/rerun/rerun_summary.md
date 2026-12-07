@@ -53,3 +53,54 @@ Pooled over the five belief templates:
 
 Condition A answers on left/right questions (balanced set): left: 672, right: 28
 
+## Qwen2.5-VL-72B (AWQ here; paper: bf16 API)
+
+Paper's 500 Stage 3 probes. Paper grader (strict grader in brackets). ± is one binomial SE.
+
+| Condition | n | ours | [strict] | paper | gain over A (ours) | paired McNemar vs A |
+|---|---|---|---|---|---|---|
+| A | 500 | 82.8 ± 1.7 | [82.8] | 79.2 |  |  |
+| B_percept | 500 | 80.4 ± 1.8 | [80.4] | 90.0 | -2.4 | b=37, c=49, p=0.2 |
+| D_mismatch | 500 | 78.0 ± 1.9 | [78.0] | 83.0 | -4.8 | b=47, c=71, p=0.027 |
+| D_noise | 500 | 78.4 ± 1.8 | [78.4] | 87.6 | -4.4 | b=37, c=59, p=0.025 |
+| D_shuffled | 500 | 77.2 ± 1.9 | [77.2] | 87.2 | -5.6 | b=39, c=67, p=0.0065 |
+
+Balanced controls (same seeds; strict grader). FB = false belief (the paper's design), TB = true belief (protagonist watches the move); orig / mirror = left/right flipped.
+
+| Template | cell | n | A | Bp | Bp - A |
+|---|---|---|---|---|---|
+| knowledge_belief | FB/mirror | 50 | 54 | 100 | +46 |
+| knowledge_belief | FB/orig | 50 | 98 | 100 | +2 |
+| knowledge_belief | TB/mirror | 50 | 74 | 14 | -60 |
+| knowledge_belief | TB/orig | 50 | 36 | 14 | -22 |
+| perspectives_differ | FB/mirror | 50 | 100 | 100 | +0 |
+| perspectives_differ | FB/orig | 50 | 100 | 100 | +0 |
+| perspectives_differ | TB/mirror | 50 | 0 | 0 | +0 |
+| perspectives_differ | TB/orig | 50 | 4 | 0 | -4 |
+| reality_vs_belief | FB/mirror | 50 | 50 | 96 | +46 |
+| reality_vs_belief | FB/orig | 50 | 90 | 100 | +10 |
+| reality_vs_belief | TB/mirror | 50 | 0 | 34 | +34 |
+| reality_vs_belief | TB/orig | 50 | 0 | 70 | +70 |
+| sally_anne_belief | FB/mirror | 50 | 24 | 100 | +76 |
+| sally_anne_belief | FB/orig | 50 | 86 | 100 | +14 |
+| sally_anne_belief | TB/mirror | 50 | 98 | 6 | -92 |
+| sally_anne_belief | TB/orig | 50 | 12 | 0 | -12 |
+| sally_anne_reality | FB/mirror | 50 | 80 | 100 | +20 |
+| sally_anne_reality | FB/orig | 50 | 98 | 100 | +2 |
+| sally_anne_search | FB/mirror | 50 | 0 | 14 | +14 |
+| sally_anne_search | FB/orig | 50 | 100 | 2 | -98 |
+| sally_anne_search | TB/mirror | 50 | 100 | 26 | -74 |
+| sally_anne_search | TB/orig | 50 | 0 | 58 | +58 |
+
+Pooled over the five belief templates:
+
+| cell | n | A | Bp | Bp - A |
+|---|---|---|---|---|
+| FB/mirror | 250 | 45.6 ± 3.2 | 82.0 | +36.4 |
+| FB/orig | 250 | 94.8 ± 1.4 | 80.4 | -14.4 |
+| TB/mirror | 250 | 54.4 ± 3.2 | 16.0 | -38.4 |
+| TB/orig | 250 | 10.4 ± 1.9 | 28.4 | +18.0 |
+| **balanced (mean of cells)** | | 51.3 | 51.7 | +0.4 |
+
+Condition A answers on left/right questions (balanced set): left: 556, right: 144
+

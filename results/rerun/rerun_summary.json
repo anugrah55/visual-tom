@@ -27,5 +27,34 @@
     ]
    }
   }
+ },
+ "qwen72": {
+  "A": 82.8,
+  "B_percept": 80.4,
+  "D_mismatch": 78.0,
+  "D_noise": 78.4,
+  "D_shuffled": 77.2,
+  "balanced": {
+   "A": 51.3,
+   "B_percept": 51.7,
+   "cells": {
+    "FB/mirror": [
+     45.6,
+     82.0
+    ],
+    "FB/orig": [
+     94.8,
+     80.4
+    ],
+    "TB/mirror": [
+     54.4,
+     16.0
+    ],
+    "TB/orig": [
+     10.4,
+     28.4
+    ]
+   }
+  }
  }
 }

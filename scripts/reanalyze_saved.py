@@ -174,6 +174,12 @@ def main():
 
     lines += ["", "## Per template (mean over models)", "", "| Template | constant expected answer | A | Bp | D_mismatch | C |", "|---|---|---|---|---|---|"]
     lines += ["| " + " | ".join(r) + " |" for r in per_template(by, probes, models)]
+    lines += ["", "## Gains with template-clustered 95% CIs (bootstrap over the 10 Stage 3 templates)", "",
+              "| Contrast | gain (pp) | 95% CI | per-template gains |", "|---|---|---|---|"]
+    for cond, ref in [("B_percept", "A"), ("D_mismatch", "A"), ("D_noise", "A"), ("D_shuffled", "A"),
+                      ("B_percept", "D_mismatch"), ("B_percept", "D_noise"), ("B_percept", "D_shuffled")]:
+        pt, lo, hi, per = cluster_bootstrap(by, probes, models, cond, ref)
+        lines.append(f"| {cond} - {ref} | {pt:+.1f} | [{lo:+.1f}, {hi:+.1f}] | {json.dumps(per)} |")
     (out / "table6_reanalysis.md").write_text("\n".join(lines) + "\n")
     json.dump({f"{m}|{c}": v for (m, c), v in acc.items()}, open(out / "table6_counts.json", "w"), indent=1)
     print("\n".join(lines))
@@ -190,6 +196,32 @@ def per_template(by, probes, models, conds=("A", "B_percept", "D_mismatch", "C")
             row.append(f"{100*sum(v)/len(v):.1f}" if v else "-")
         rows.append(row)
     return rows
+
+
+def cluster_bootstrap(by, probes, models, cond, ref="A", n_boot=10_000, seed=0):
+    """Gain of `cond` over `ref` (7-model mean), with a 95% CI from resampling the 10 templates.
+
+    The 50 variants of a template share scene, question and answer (only colours differ), so they are not
+    independent: a model's answer usually flips for the whole template at once. Resampling templates gives an
+    honest interval; the per-probe McNemar test in the paper treats 3,500 pairs as independent.
+    """
+    import random
+    tmpls = sorted({probes[pid]["template"] for (_, pid, _) in by if str(probes[pid]["stage"]) == "3"})
+    per_t = {}
+    for t in tmpls:
+        diffs = []
+        for m in models:
+            a = [r["_ok"] for (mm, pid, c), r in by.items() if mm == m and c == ref and probes[pid]["template"] == t]
+            b = [r["_ok"] for (mm, pid, c), r in by.items() if mm == m and c == cond and probes[pid]["template"] == t]
+            if a and b:
+                diffs.append(sum(b) / len(b) - sum(a) / len(a))
+        per_t[t] = sum(diffs) / len(diffs)
+    point = 100 * sum(per_t.values()) / len(per_t)
+    rng = random.Random(seed); vals = list(per_t.values()); boots = []
+    for _ in range(n_boot):
+        s = [rng.choice(vals) for _ in vals]; boots.append(100 * sum(s) / len(s))
+    boots.sort()
+    return point, boots[int(0.025 * n_boot)], boots[int(0.975 * n_boot)], {k: round(100 * v, 1) for k, v in per_t.items()}
 
 
 if __name__ == "__main__":
