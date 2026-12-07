@@ -10,7 +10,8 @@ rsync -a --exclude .venv --exclude __pycache__ --exclude .pytest_cache env/ "$S/
 rsync -a --exclude "*.safetensors" --exclude "tokenizer*" --exclude "completions/" --exclude "*.bin" runs "$S/logs/"
 rsync -a evals "$S/logs/"
 find "$S" -name "__pycache__" -prune -exec rm -rf {} +
-if grep -rlE "hf_[A-Za-z0-9]{20,}|/Users/|$(id -un)" "$S" 2>/dev/null; then  # tokens, home paths, the local login name echo "private string found; not uploading"; exit 9; fi
+# refuse to upload tokens, home paths or the local login name
+if grep -rlE "hf_[A-Za-z0-9]{20,}|/Users/|$(id -un)" "$S" 2>/dev/null; then echo "private string found; not uploading"; exit 9; fi
 du -sh "$S"
 [ "$1" = "--dry" ] && exit 0
 hf upload "$SPACE" "$S" . --repo-type space --commit-message "sync from GitHub $(git rev-parse --short HEAD)"
