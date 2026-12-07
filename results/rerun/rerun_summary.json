@@ -1,0 +1,31 @@
+{
+ "ministral": {
+  "A": 51.2,
+  "B_percept": 88.0,
+  "D_mismatch": 74.0,
+  "D_noise": 81.6,
+  "D_shuffled": 85.4,
+  "balanced": {
+   "A": 45.1,
+   "B_percept": 62.6,
+   "cells": {
+    "FB/mirror": [
+     42.0,
+     58.4
+    ],
+    "FB/orig": [
+     80.0,
+     76.0
+    ],
+    "TB/mirror": [
+     58.4,
+     56.8
+    ],
+    "TB/orig": [
+     0.0,
+     59.2
+    ]
+   }
+  }
+ }
+}
