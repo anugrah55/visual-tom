@@ -59,5 +59,13 @@ def test_openenv_round_trip():
     r = c.post("/reset", json={"seed": 900_123, "split": "eval"}).json()
     obs = r["observation"]
     assert obs["images"] and "panel visual sequence" in obs["text"]
-    r = c.post("/step", json={"action": {"answer": "left"}}).json()
-    assert r["done"] is True and r["reward"] in (0.0, 1.0)
+    # OpenEnv's HTTP endpoints are stateless (a fresh environment per request); full episodes run over the
+    # WebSocket client (client.py). Here: one full episode through the environment class the server wraps.
+    from models import VisualToMAction
+    from server.visualtom_environment import VisualToMEnvironment
+
+    env = VisualToMEnvironment()
+    o = env.reset(seed=900_123, split="eval", belief="true", mirror=False, template="knowledge_belief")
+    assert o.info["belief"] == "true" and not o.done
+    o = env.step(VisualToMAction(answer="right"))
+    assert o.done and o.reward == 1.0 and o.info["expected"] == "right"
