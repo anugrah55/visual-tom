@@ -1,4 +1,47 @@
 {
+ "claim_id": "2611.10694/table-6",
+ "metric": "7-model mean accuracy gain, B_percept minus A (percentage points), from the paper's released logs and grader",
+ "reported": 14.9,
+ "measured": 14.9,
+ "tolerance": 0.5,
+ "entrypoint": "run_all.sh",
+ "hardware": "re-analysis: CPU (laptop); re-runs and GRPO: 1x A100-80GB",
+ "runtime_min": null,
+ "claims": [
+  {
+   "claim_id": "2611.10694/table-6/A",
+   "reported": 73.9,
+   "measured": 73.9,
+   "tolerance": 0.5
+  },
+  {
+   "claim_id": "2611.10694/table-6/B_percept",
+   "reported": 88.8,
+   "measured": 88.8,
+   "tolerance": 0.5
+  },
+  {
+   "claim_id": "2611.10694/table-6/gain-final-answer-grader",
+   "reported": 14.9,
+   "measured": 26.5,
+   "tolerance": 0.5,
+   "note": "same logs, graded on the final answer instead of any substring"
+  },
+  {
+   "claim_id": "2611.10694/table-s9/ministral/A",
+   "reported": 53.6,
+   "measured": 51.2,
+   "tolerance": 3.0,
+   "note": "re-run with open weights on vLLM"
+  },
+  {
+   "claim_id": "2611.10694/table-s9/ministral/B_percept",
+   "reported": 88.4,
+   "measured": 88.0,
+   "tolerance": 3.0,
+   "note": "re-run with open weights on vLLM"
+  }
+ ],
  "paper": {
   "arxiv": "2611.10694",
   "title": "Perception, Not Reasoning, Limits Visual Theory of Mind"

@@ -45,7 +45,32 @@ def grpo_rows(path):
     return rows
 
 
+pg = table6_means("results/reanalysis-paper/table6_counts.json")["mean_accuracy_pct"]
+fg = table6_means("results/reanalysis-final/table6_counts.json")["mean_accuracy_pct"]
+rr = json.load(open("results/rerun/rerun_summary.json"))
+PAPER_T6 = {"A": 73.9, "B_percept": 88.8}          # REPRO.md, the paper's Table 6
+PAPER_S9 = {"A": 53.6, "B_percept": 88.4}          # scripts/summarize_rerun.py, the paper's Table S9 (Ministral)
+gain = lambda d: round(d["B_percept"] - d["A"], 1)
+
 res = {
+    "claim_id": "2611.10694/table-6",
+    "metric": "7-model mean accuracy gain, B_percept minus A (percentage points), from the paper's released logs and grader",
+    "reported": gain(PAPER_T6),
+    "measured": gain(pg),
+    "tolerance": 0.5,
+    "entrypoint": "run_all.sh",
+    "hardware": "re-analysis: CPU (laptop); re-runs and GRPO: 1x A100-80GB",
+    "runtime_min": None,
+    "claims": [
+        {"claim_id": "2611.10694/table-6/A", "reported": PAPER_T6["A"], "measured": pg["A"], "tolerance": 0.5},
+        {"claim_id": "2611.10694/table-6/B_percept", "reported": PAPER_T6["B_percept"], "measured": pg["B_percept"], "tolerance": 0.5},
+        {"claim_id": "2611.10694/table-6/gain-final-answer-grader", "reported": gain(PAPER_T6), "measured": gain(fg), "tolerance": 0.5,
+         "note": "same logs, graded on the final answer instead of any substring"},
+        {"claim_id": "2611.10694/table-s9/ministral/A", "reported": PAPER_S9["A"], "measured": rr["ministral"]["A"], "tolerance": 3.0,
+         "note": "re-run with open weights on vLLM"},
+        {"claim_id": "2611.10694/table-s9/ministral/B_percept", "reported": PAPER_S9["B_percept"], "measured": rr["ministral"]["B_percept"], "tolerance": 3.0,
+         "note": "re-run with open weights on vLLM"},
+    ],
     "paper": {"arxiv": "2611.10694", "title": "Perception, Not Reasoning, Limits Visual Theory of Mind"},
     "verdict": "inconclusive",
     "claim_tested": "Table 6: a perception scaffold (B_percept) raises visual ToM accuracy over image-only (A).",
