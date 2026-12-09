@@ -5,6 +5,7 @@ license_link: https://github.com/anugrah55/visual-tom/blob/main/LICENSE
 pretty_name: Agent trace, Visual ToM reproduction (arXiv 2611.10694)
 tags:
 - agent-trace
+- format:agent-traces
 - reproduction
 ---
 

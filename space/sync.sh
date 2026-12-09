@@ -3,7 +3,7 @@
 set -eo pipefail
 cd "$(dirname "$0")/.."; ROOT=$PWD; S=${STAGE:-$ROOT/.space-stage}; SPACE=${SPACE:-anugrah55/visual-tom}
 rm -rf "$S"; mkdir -p "$S/logs"
-cp space/index.html space/README.md LICENSE REPRO.md run_all.sh "$S/"
+cp space/index.html space/README.md LICENSE REPRO.md run_all.sh results.json "$S/"
 cp -r scripts repro train results "$S/"; mkdir -p "$S/docs" && cp -r docs/assets "$S/docs/"
 rsync -a --exclude .venv --exclude __pycache__ --exclude .pytest_cache env/ "$S/env/"
 # logs: every run (model calls, server logs, training and eval logs); weights and tokenizer files stay in the model repo
